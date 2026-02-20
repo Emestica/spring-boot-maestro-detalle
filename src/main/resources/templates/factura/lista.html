@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Listar Facturas</title>
+</head>
+<body>
+    <h2>Facturas</h2>
+    <a th:href="@{/facturas/nuevo}">Nueva Factura</a>
+    <table>
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Factura #</th>
+                <th>Cliente</th>
+                <th>Total</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="objOfList : ${listaFacturas}">
+                <td th:text="${objOfList.id}"></td>
+                <td th:text="${objOfList.numeroFactura}"></td>
+                <td th:text="${objOfList.cliente}"></td>
+                <td th:text="${objOfList.total}"></td>
+                <td>
+                    <a th:href="@{/facturas/eliminar/{id}(id=${objOfList.id})}">Eliminar</a>
+                    <a th:href="@{/facturas/editar/{id}(id=${objOfList.id})}">Editar</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

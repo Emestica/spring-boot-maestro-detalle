@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva Factura</title>
+</head>
+<body>
+    <h2>Nueva Factura</h2>
+    <form th:action="@{/facturas}" th:object="${objFactura}" method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <label for="ipt_nombre">Nombre</label>
+        <input id="ipt_nombre" type="text" th:field="*{numeroFactura}" required>
+
+        <label for="ipt_cliente">Cliente</label>
+        <input id="ipt_cliente" type="text" th:field="*{cliente}" required>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Descuento</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tbody_productos">
+                <tr th:each="detalle, iterStat : *{detalles}">
+                    <td>
+                        <input type="hidden" th:field="*{detalles[__${iterStat.index}__].id}" />
+                    </td>
+                    <td>
+                        <input type="text" th:field="*{detalles[__${iterStat.index}__].producto}"  >
+                    </td>
+                    <td>
+                        <input type="number" value="1" min="1" step="1" th:field="*{detalles[__${iterStat.index}__].cantidad}"  >
+                    </td>
+                    <td>
+                        <input type="number" value="0.01" min="0.01" step="0.01" th:field="*{detalles[__${iterStat.index}__].precioUnitario}"  >
+                    </td>
+                    <td>
+                        <input type="number" value="0" min="0" step="0.01" th:field="*{detalles[__${iterStat.index}__].descuento}"  >
+                    </td>
+                    <td>
+                        <button type="button" onclick="eliminarFila(this)">Eliminar</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br>
+        <button type="button" onclick="agregarFila()">Agregar</button>
+        <br>
+        <button type="submit">Guardar</button>
+    </form>
+    <a th:href="@{/facturas}">Volver</a>
+    <script type="text/javascript">
+        let index = /*[[${#lists.size(objFactura.detalles)}]]*/1;
+
+        function agregarFila(){
+            const tbody = document.getElementById('tbody_productos');
+            const fila = `
+                <td>
+                        <input type="text" name="detalles[${index}].producto"  >
+                    </td>
+                    <td>
+                        <input type="number" value="1" min="1" step="1" name="detalles[${index}].cantidad"  >
+                    </td>
+                    <td>
+                        <input type="number" value="0.01" min="0.01" step="0.01" name="detalles[${index}].precioUnitario"  >
+                    </td>
+                    <td>
+                        <input type="number" value="0" min="0.01" step="0.01" name="detalles[${index}].descuento"  >
+                    </td>
+                    <td>
+                        <button type="button" onclick="eliminarFila(this)">Eliminar</button>
+                    </td>
+            `;
+            tbody.insertAdjacentHTML('beforeend', fila);
+            index++;
+        }
+
+        function eliminarFila(fila){
+            const tbody = fila.closest("tr");
+            tbody.remove();
+            reindexar();
+        }
+
+        function reindexar(){
+            const filas = document.querySelectorAll("#tbody_productos tr");
+
+            filas.forEach((fila, idx) => {
+                fila.querySelectorAll("input").forEach(ipt => {
+                    console.log(ipt);
+                    const nombre = ipt.name;
+
+                    const nuevoNombre = nombre.replace(/detalles\[\d+]/, `detalles[${idx}]`);
+                    console.log(nombre);
+                    console.log(nuevoNombre);
+                    ipt.name=nuevoNombre;
+                })
+            });
+        }
+
+    </script>
+</body>
+</html>
